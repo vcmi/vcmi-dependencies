@@ -232,6 +232,20 @@ remove_build_requirements_binaries() {
 	rm -f "$graphFile" "$packageListFile"
 }
 
+get_onnxruntime_graph() {
+	# strip all options that contain &: - they apply only to VCMI recipe
+	newOptionsArray=()
+	for item in ${CONAN_OPTIONS_ARRAY:+ "${CONAN_OPTIONS_ARRAY[@]}"}; do
+		[[ $item != *"&:"* ]] && newOptionsArray+=("$item")
+	done
+
+	conan graph info --requires onnxruntime/1.18.1 \
+		"${CONAN_PROFILES_ARRAY[@]}" \
+		${newOptionsArray:+ "${newOptionsArray[@]}"} \
+		--format=json \
+		--build=never
+}
+
 
 # actual script
 
@@ -272,11 +286,11 @@ case "$platform" in
 		;;
 	windows-x64)
 		CONAN_PROFILES_JSON_ARRAY='["msvc-x64"]'
-		CONAN_OPTIONS="--options '$conanOptionTargetPreWindows10'"
+		CONAN_OPTIONS="--options='$conanOptionTargetPreWindows10'"
 		;;
 	windows-x86)
 		CONAN_PROFILES_JSON_ARRAY='["msvc-x86"]'
-		CONAN_OPTIONS="--options '$conanOptionTargetPreWindows10'"
+		CONAN_OPTIONS="--options='$conanOptionTargetPreWindows10'"
 		;;
 	*)
 		[ -z "$platform" ] || error "unknown platform: $platform"
