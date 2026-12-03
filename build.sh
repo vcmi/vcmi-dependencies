@@ -232,6 +232,14 @@ remove_build_requirements_binaries() {
 	rm -f "$graphFile" "$packageListFile"
 }
 
+get_onnxruntime_graph() {
+	conan graph info --requires onnxruntime/1.18.1 \
+		"${CONAN_PROFILES_ARRAY[@]}" \
+		${CONAN_OPTIONS_ARRAY:+ "${CONAN_OPTIONS_ARRAY[@]}"} \
+		--format=json \
+		--build=never
+}
+
 
 # actual script
 
