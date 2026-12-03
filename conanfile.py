@@ -1,12 +1,10 @@
 from conan import ConanFile
-from conan.errors import ConanInvalidConfiguration
 from conan.tools.microsoft import is_msvc
 
 from os import getenv
 from pathlib import Path
 
-# sdl_mixer recipe requires >=2.25
-required_conan_version = ">=2.25.0"
+required_conan_version = ">=2.35.0"
 
 class VCMI(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
@@ -110,13 +108,12 @@ class VCMI(ConanFile):
         else:
             self.requires(f"boost/[^{boostMinVersion}]")
 
-        luajitVersionFile = Path(__spec__.origin).resolve().parent / "luajit_version"
-        luaLib = str(self.options.lua_lib)
-        luaLibVersion = {
-            "lua": "[^5.4.7]",
-            "luajit": luajitVersionFile.read_text().rstrip(),
-        }.get(luaLib)
-        self.requires(f"{luaLib}/{luaLibVersion}")
+        if self.options.lua_lib == "luajit":
+            luajitVersionFile = Path(__spec__.origin).resolve().parent / "luajit_version"
+            luajitVersion = luajitVersionFile.read_text().rstrip()
+            self.requires(f"luajit/{luajitVersion}", git="kambala-decapitator/conan-luajit")
+        else:
+            self.requires("lua/[^5.4.7]")
 
         # client
         if self.options.with_ffmpeg:

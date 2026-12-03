@@ -10,7 +10,6 @@ tempDir="${tempDir//\\//}" # for Windows
 scriptDir=$(cd "$(dirname "$0")" && pwd)
 cciRecipePathQt='recipes/qt'
 cciRepoName='conan-center-index'
-conanOptionOrdinaryLuaLib='&:lua_lib=lua'
 conanOptionTargetPreWindows10='&:target_pre_windows10=True'
 if command -v python3 >/dev/null ; then
 	python=python3
@@ -200,12 +199,6 @@ build_recipes_from_cci_pull_requests() {
 
 build_custom_recipes() {
 	print_current_step
-
-	if [[ "${CONAN_OPTIONS:-}" != *"$conanOptionOrdinaryLuaLib"* ]] ; then
-		clone_repo "https://github.com/kambala-decapitator/conan-luajit" luajit master
-		PACKAGE_PATH=. build_recipes "luajit/$(<"$scriptDir/luajit_version")"
-		delete_current_dir_and_popd
-	fi
 }
 
 build_normal_recipes() {
