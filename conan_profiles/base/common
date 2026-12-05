@@ -260,6 +260,7 @@ pcre2/*:build_pcre2grep=False
 sqlite3/*:build_executable=False
 opusfile/*:http=False
 zstd/*:build_programs=False
+flac/*:with_cxxlibs=False
 
 # Prevents onnxruntime->date->libcurl dependency
 # NOTE: use_system_tz_db is specific to date/3.0.1
