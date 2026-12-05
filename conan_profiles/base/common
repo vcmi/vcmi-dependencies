@@ -1,6 +1,9 @@
 [settings]
 build_type=Release
 
+# https://github.com/xiph/flac/issues/964
+flac/*:compiler.cppstd=17
+
 [replace_requires]
 # sdl_ttf requires 2.13.2 but Qt requires >= 2.13 (2.14.3 at this moment)
 # when building the remaining libs with `conan install`,
