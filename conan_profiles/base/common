@@ -7,6 +7,9 @@ build_type=Release
 # the separately built Qt is ignored and rebuilt once more against freetype/2.13.2
 freetype/*: freetype/2.14.3
 
+[conf]
+flac/*:tools.cmake.cmaketoolchain:extra_variables={'BUILD_PROGRAMS': {'value': 'OFF', 'cache': True, 'type': 'BOOL'}}
+
 [options]
 # shared (dynamic) libs
 boost/*:shared=True
