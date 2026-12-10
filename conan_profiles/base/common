@@ -9,6 +9,14 @@ fontconfig/*: fontconfig/2.17.1
 [conf]
 flac/*:tools.cmake.cmaketoolchain:extra_variables={'BUILD_PROGRAMS': {'value': 'OFF', 'cache': True, 'type': 'BOOL'}}
 
+# disable sdl_mixer options that are not exposed in the Conan recipe
+{% set sdl_mixer_vars = {
+    'SDLMIXER_AIFF': {'value': 'OFF', 'cache': True, 'type': 'BOOL'},
+    'SDLMIXER_AU': {'value': 'OFF', 'cache': True, 'type': 'BOOL'},
+    'SDLMIXER_VOC': {'value': 'OFF', 'cache': True, 'type': 'BOOL'},
+} %}
+sdl_mixer/*:tools.cmake.cmaketoolchain:extra_variables={{ sdl_mixer_vars }}
+
 [options]
 # shared (dynamic) libs
 boost/*:shared=True
