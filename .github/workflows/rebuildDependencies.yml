@@ -142,41 +142,6 @@ jobs:
 
         Invoke-Expression "& $msysBash -l -c 'pacman -S base-devel gcc --noconfirm'"
 
-    - name: Find Windows pipx python
-      if: ${{ startsWith(matrix.platform, 'windows') }}
-      run: |
-        # C:\some\path => /c/some/path
-        pipxHomeBash=$(sed -E 's|^([A-Za-z]):|/\L\1|; s|\\|/|g' <<<"$PIPX_HOME")
-        echo "PIPX_PYTHON_PATH=$pipxHomeBash/venvs/conan/Scripts" >> "$GITHUB_ENV"
-    - name: Download existing OnnxRuntime+dependencies binaries
-      run: |
-        pushd "$RUNNER_TEMP"
-        curl -LO https://github.com/vcmi/vcmi-dependencies/releases/download/2026-11-21/$DEPS_FILE
-        conan cache restore $DEPS_FILE
-        rm $DEPS_FILE
-        popd
-
-        pipxPython="${PIPX_PYTHON_PATH:-$PIPX_HOME/venvs/conan/bin}/python"
-        BUILD_ACTION=get_onnxruntime_graph ./build.sh | "$pipxPython" -c '
-        from conan.api.conan_api import ConanAPI
-        from conan.api.model import ListPattern
-        import json
-        import sys
-
-        onnxruntimeJsonGraph = json.load(sys.stdin)
-        onnxruntimePackages = {f"{node["label"]}:{node["package_id"]}" for node in onnxruntimeJsonGraph["graph"]["nodes"].values() if node["package_id"] != None}
-
-        api = ConanAPI()
-        pkgs = api.list.select(ListPattern("*:*"))
-        for recipe, packagesDic in pkgs.items():
-            for package in packagesDic:
-                if str(package) in onnxruntimePackages:
-                    print(f"keeping {package}")
-                else:
-                    print(f"removing {package}")
-                    api.remove.package(package)
-        '
-
     - name: Install system libs recipes
       run: |
         BUILD_ACTION=install_system_libs ./build.sh
@@ -184,6 +149,10 @@ jobs:
     - name: Build recipes with our patches
       run: |
         BUILD_ACTION=build_recipes_with_patches ./build.sh
+
+    - name: Build ONNX with our patches
+      run: |
+        BUILD_ACTION=build_onnx_recipes_with_patches ./build.sh
 
     - name: Build recipes from PR changes
       run: |
