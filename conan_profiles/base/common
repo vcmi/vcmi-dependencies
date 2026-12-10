@@ -209,7 +209,6 @@ onetbb/*:tbbproxy=False
     '-no-gif',
     '-no-ico',
 
-    '-no-feature-imageformat_bmp',
     '-no-feature-imageformat_jpeg',
     '-no-feature-imageformat_ppm',
     '-no-feature-imageformat_xbm',
