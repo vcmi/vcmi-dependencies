@@ -127,7 +127,12 @@ class VCMI(ConanFile):
             self.requires("glaze/[>=5.5.4]")
 
         # sdl_mixer requires SDL 3.4+
-        self.requires("sdl/[^3.4.0]")
+        if self.settings.os == "Linux":
+            # TODO: remove once https://github.com/conan-io/conan-center-index/issues/31693 is fixed
+            # this is rrev before https://github.com/conan-io/conan-center-index/pull/30794 merge
+            self.requires("sdl/3.4.16#fe421775c8e1866eb22a3ba23ef8fd62")
+        else:
+            self.requires("sdl/[^3.4.0]")
 
         # launcher
         if self.options.qt_version == 5:
