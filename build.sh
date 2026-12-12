@@ -11,6 +11,7 @@ scriptDir=$(cd "$(dirname "$0")" && pwd)
 cciRecipePathQt='recipes/qt'
 cciRepoName='conan-center-index'
 conanOptionTargetPreWindows10='&:target_pre_windows10=True'
+conanOptionNoQt='&:qt_version=None'
 if command -v python3 >/dev/null ; then
 	python=python3
 else
@@ -184,6 +185,11 @@ build_onnx_recipes_with_patches() {
 
 build_recipes_from_cci_pull_requests() {
 	print_current_step
+	if [[ "${CONAN_OPTIONS:-}" == *"$conanOptionNoQt"* ]] ; then
+		echo "Conan options contain $conanOptionNoQt, skipping Qt"
+		return
+	fi
+
     # TODO: remove Qt5 when the following are merged:
 	# - https://github.com/conan-io/conan-center-index/pull/28251
 	# - https://github.com/conan-io/conan-center-index/pull/29299
@@ -244,10 +250,12 @@ case "$platform" in
 	android-64|android-arm64|android-arm64-v8a)
 		CONAN_PROFILES_JSON_ARRAY='["android-64-ndk", "base/android-system"]'
 		CONAN_SYSTEM_LIBS='zlib'
+		CONAN_OPTIONS="--options '$conanOptionNoQt'"
 		;;
 	android-x64)
 		CONAN_PROFILES_JSON_ARRAY='["android-x64-ndk", "base/android-system"]'
 		CONAN_SYSTEM_LIBS='zlib'
+		CONAN_OPTIONS="--options '$conanOptionNoQt'"
 		;;
 	ios|ios-arm64)
 		CONAN_PROFILES_JSON_ARRAY='["ios-arm64", "base/apple-system"]'
